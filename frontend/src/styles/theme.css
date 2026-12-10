@@ -1,0 +1,376 @@
+/*
+ * 主题变量与全局基础样式。
+ * 颜色、间距、字号一律走 --mdr-* 变量，明暗各一套，组件里不写死色值。
+ * 明暗切换只需要在 <html> 上改 data-theme（见 composables/useSettings.ts）。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- 阅读排版（字号与版心宽度由 useSettings 写入） ---- */
+  --mdr-font-size: 17px;
+  --mdr-reading-width: 820px;
+  --mdr-font-family: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
+    "Source Han Sans SC", system-ui, sans-serif;
+  --mdr-font-family-serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --mdr-font-family-code: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+  --mdr-font-family-ui: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+
+  /* ---- 界面 ---- */
+  --mdr-bg: #fafafa;
+  --mdr-bg-panel: #f1f1ef;
+  --mdr-bg-hover: #e7e7e4;
+  --mdr-bg-active: #deded9;
+  --mdr-bg-raised: #ffffff;
+  --mdr-border: #e2e2df;
+  --mdr-text: #262626;
+  --mdr-text-secondary: #6b6b66;
+  --mdr-text-tertiary: #9c9c96;
+  --mdr-accent: #2f6fed;
+  --mdr-accent-soft: rgba(47, 111, 237, 0.12);
+  --mdr-selection: rgba(47, 111, 237, 0.22);
+  --mdr-mark: #fff2a8;
+  --mdr-mark-active: #ffb74d;
+  --mdr-flash: #fff3c4;
+  --mdr-overlay: rgba(0, 0, 0, 0.45);
+  --mdr-scrollbar: #c9c9c4;
+  --mdr-scrollbar-hover: #b0b0aa;
+
+  /* ---- 正文 ---- */
+  --mdr-article-text: #2c2c2c;
+  --mdr-article-muted: #767670;
+  --mdr-heading: #1a1a1a;
+  --mdr-link: #2563d9;
+  --mdr-border-strong: #e4e4e0;
+  --mdr-hr: #e2e2de;
+  --mdr-inline-code-bg: #f0f0ec;
+  --mdr-inline-code: #a4382c;
+  --mdr-code-bg: #f6f6f4;
+  --mdr-code-text: #24292f;
+  --mdr-quote-bg: rgba(0, 0, 0, 0.025);
+  --mdr-quote-bar: #cfcfca;
+  --mdr-quote-text: #6f6f68;
+  --mdr-table-border: #dcdcda;
+  --mdr-table-head-bg: #f1f1ee;
+  --mdr-table-stripe: #f8f8f6;
+  --mdr-kbd-bg: #fafaf8;
+  --mdr-kbd-border: #cfcfca;
+
+  /* ---- 代码高亮（GitHub Light 配色） ---- */
+  --mdr-hl-keyword: #cf222e;
+  --mdr-hl-string: #0a3069;
+  --mdr-hl-comment: #6e7781;
+  --mdr-hl-number: #0550ae;
+  --mdr-hl-title: #8250df;
+  --mdr-hl-attr: #0550ae;
+  --mdr-hl-type: #953800;
+  --mdr-hl-meta: #0550ae;
+  --mdr-hl-addition-bg: #dafbe1;
+  --mdr-hl-deletion-bg: #ffebe9;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --mdr-bg: #1e2024;
+  --mdr-bg-panel: #191b1f;
+  --mdr-bg-hover: #272a2f;
+  --mdr-bg-active: #32363c;
+  --mdr-bg-raised: #26292e;
+  --mdr-border: #34383e;
+  --mdr-text: #e4e4e1;
+  --mdr-text-secondary: #a3a8ae;
+  --mdr-text-tertiary: #757a81;
+  --mdr-accent: #6f9dff;
+  --mdr-accent-soft: rgba(111, 157, 255, 0.16);
+  --mdr-selection: rgba(111, 157, 255, 0.32);
+  --mdr-mark: #5d4a06;
+  --mdr-mark-active: #8b6900;
+  --mdr-flash: #4a3f10;
+  --mdr-overlay: rgba(0, 0, 0, 0.65);
+  --mdr-scrollbar: #44484f;
+  --mdr-scrollbar-hover: #585d65;
+
+  --mdr-article-text: #d8d8d4;
+  --mdr-article-muted: #9a9fa6;
+  --mdr-heading: #f1f1ee;
+  --mdr-link: #7fb0ff;
+  --mdr-border-strong: #3b3f45;
+  --mdr-hr: #3a3e44;
+  --mdr-inline-code-bg: #2b2e34;
+  --mdr-inline-code: #f0a58f;
+  --mdr-code-bg: #15171a;
+  --mdr-code-text: #e6e6e3;
+  --mdr-quote-bg: rgba(255, 255, 255, 0.03);
+  --mdr-quote-bar: #4a4f56;
+  --mdr-quote-text: #a3a8ae;
+  --mdr-table-border: #3a3f45;
+  --mdr-table-head-bg: #26292e;
+  --mdr-table-stripe: #212428;
+  --mdr-kbd-bg: #2a2d32;
+  --mdr-kbd-border: #474c53;
+
+  /* GitHub Dark 配色 */
+  --mdr-hl-keyword: #ff7b72;
+  --mdr-hl-string: #a5d6ff;
+  --mdr-hl-comment: #8b949e;
+  --mdr-hl-number: #79c0ff;
+  --mdr-hl-title: #d2a8ff;
+  --mdr-hl-attr: #79c0ff;
+  --mdr-hl-type: #ffa657;
+  --mdr-hl-meta: #79c0ff;
+  --mdr-hl-addition-bg: #033a16;
+  --mdr-hl-deletion-bg: #67060c;
+}
+
+/* ---------------- 基础样式 ---------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--mdr-bg);
+  color: var(--mdr-text);
+  font-family: var(--mdr-font-family-ui);
+  font-size: 13px;
+  /* 界面文字默认不可选中，读起来更接近原生应用；正文和输入框在下面单独放开 */
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100vh;
+}
+
+::selection {
+  background: var(--mdr-selection);
+}
+
+.markdown-body,
+input,
+textarea {
+  user-select: text;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+input {
+  color: inherit;
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--mdr-text-tertiary);
+}
+
+input:focus {
+  outline: none;
+}
+
+/* 滚动条：细、圆角、跟随主题，悬停才变深 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mdr-scrollbar) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background-color: var(--mdr-scrollbar);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mdr-scrollbar-hover);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---------------- 页内查找与跳转高亮 ---------------- */
+
+::highlight(mdr-find) {
+  background-color: var(--mdr-mark);
+}
+
+::highlight(mdr-find-active) {
+  background-color: var(--mdr-mark-active);
+}
+
+@keyframes mdr-flash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  25% {
+    background-color: var(--mdr-flash);
+  }
+}
+
+.mdr-flash {
+  border-radius: 6px;
+  animation: mdr-flash 1.7s ease-out;
+}
+
+/* ---------------- 多个组件共用的界面元件 ---------------- */
+
+.mdr-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--mdr-text-secondary);
+}
+
+.mdr-icon-btn:hover {
+  background: var(--mdr-bg-hover);
+  color: var(--mdr-text);
+}
+
+.mdr-icon-btn.is-on {
+  background: var(--mdr-accent-soft);
+  color: var(--mdr-accent);
+}
+
+.mdr-icon-btn:disabled {
+  background: none;
+  color: var(--mdr-text-tertiary);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mdr-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--mdr-text);
+}
+
+.mdr-text-btn:hover {
+  background: var(--mdr-bg-hover);
+}
+
+/* 下拉菜单 / 右键菜单。用 Teleport 挂到 body 上，所以必须是全局样式 */
+.mdr-menu {
+  position: fixed;
+  z-index: 100;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--mdr-border);
+  border-radius: 8px;
+  background: var(--mdr-bg-raised);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.mdr-menu__label {
+  padding: 6px 10px 4px;
+  color: var(--mdr-text-tertiary);
+  font-size: 12px;
+}
+
+.mdr-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--mdr-text);
+  text-align: left;
+}
+
+.mdr-menu__item:hover {
+  background: var(--mdr-bg-hover);
+}
+
+.mdr-menu__item.is-selected {
+  background: var(--mdr-accent-soft);
+  color: var(--mdr-accent);
+}
+
+.mdr-menu__item:disabled {
+  color: var(--mdr-text-tertiary);
+  cursor: default;
+}
+
+.mdr-menu__shortcut {
+  flex: none;
+  margin-left: auto;
+  color: var(--mdr-text-tertiary);
+  font-size: 12px;
+}
+
+.mdr-menu__sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--mdr-border);
+}
+
+/* 右侧面板（大纲 / 全文搜索）共用的标题行 */
+.panel-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid var(--mdr-border);
+}
+
+.panel-header__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-header__meta {
+  color: var(--mdr-text-tertiary);
+  font-size: 12px;
+}
+
+.panel-header__spacer {
+  flex: 1;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--mdr-kbd-border);
+  border-radius: 4px;
+  background: var(--mdr-kbd-bg);
+  font-family: var(--mdr-font-family-ui);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}

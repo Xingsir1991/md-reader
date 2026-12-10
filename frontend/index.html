@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta name="color-scheme" content="light dark"/>
+    <title>MD 阅读器</title>
+    <script>
+        // 在首帧绘制之前就把明暗主题和字号定下来，避免先亮后暗闪一下。
+        // 存储键名与默认值必须和 src/composables/useSettings.ts 保持一致。
+        (function () {
+            var settings = {};
+            try {
+                settings = JSON.parse(localStorage.getItem('md-reader:settings') || '{}') || {};
+            } catch (e) {
+                settings = {};
+            }
+            var dark = settings.theme === 'dark' ||
+                (settings.theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.documentElement.style.setProperty('--mdr-font-size', (settings.fontSize || 17) + 'px');
+        })();
+    </script>
+</head>
+<body>
+<div id="app"></div>
+<script src="./src/main.ts" type="module"></script>
+</body>
+</html>

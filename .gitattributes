@@ -1,0 +1,6 @@
+# 统一用 LF 换行：避免在 Windows 上检出时被转成 CRLF，造成没有实际改动的差异
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.exe binary
