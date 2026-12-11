@@ -170,7 +170,7 @@ func (a *App) OpenWorkspace(dir string) (*OpenedWorkspace, error) {
 	if err != nil {
 		return nil, err
 	}
-	opened, err := a.scanWorkspace(abs)
+	opened, err := a.scanWorkspace(abs, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -185,7 +185,7 @@ func (a *App) GetTree() (*OpenedWorkspace, error) {
 	if ws == nil {
 		return nil, errNoWorkspace
 	}
-	return a.scanWorkspace(ws.root)
+	return a.scanWorkspace(ws.root, ws)
 }
 
 // ReadDoc 读取一篇文档，并记住"读到了这一篇"、开始关注它的变化
@@ -323,15 +323,19 @@ func (a *App) ReadImage(relPath string) (string, error) {
 
 // ---------- 内部实现 ----------
 
-// scanWorkspace 扫描目录树并把它设为当前工作区
-func (a *App) scanWorkspace(root string) (*OpenedWorkspace, error) {
+// scanWorkspace 扫描目录树并把它设为当前工作区。
+// refreshing 不为 nil 表示这是在刷新它：扫描的那段时间里工作区可能已经被切换（比如用户刚在对话框里选了新文件夹），
+// 这时扫到的是旧文件夹的目录树，不能把工作区又换回去
+func (a *App) scanWorkspace(root string, refreshing *workspace) (*OpenedWorkspace, error) {
 	start := time.Now()
 	tree, docs, err := buildTree(root)
 	if err != nil {
 		return nil, errors.New("扫描文件夹失败：" + err.Error())
 	}
 	a.mu.Lock()
-	a.ws = &workspace{root: root, tree: tree, docs: docs}
+	if refreshing == nil || a.ws == refreshing {
+		a.ws = &workspace{root: root, tree: tree, docs: docs}
+	}
 	a.mu.Unlock()
 
 	opened := &OpenedWorkspace{

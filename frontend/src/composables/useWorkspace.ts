@@ -155,13 +155,21 @@ async function openWorkspace(dir: string): Promise<void> {
   await restoreWorkspace(await backend.openWorkspace(dir))
 }
 
+// 选择框弹出前的零点几秒里界面毫无反应，用户容易以为没点上而再点一次；
+// 不拦的话第二次触发会排在后面，等第一个对话框关掉后紧接着再弹出一个，选好的文件夹又被换掉
+let pickingWorkspace = false
+
 async function pickWorkspace(): Promise<void> {
+  if (pickingWorkspace) return
+  pickingWorkspace = true
   try {
     const opened = await backend.pickWorkspace()
     // 用户取消了选择
     if (opened) await restoreWorkspace(opened)
   } catch (error) {
     toast(`打不开文件夹：${errorMessage(error)}`, 'error')
+  } finally {
+    pickingWorkspace = false
   }
 }
 
@@ -177,7 +185,11 @@ async function openRecentWorkspace(dir: string): Promise<void> {
 /** 重新扫描目录树（新建、删除、改名文档之后） */
 async function refreshTree(): Promise<void> {
   if (!state.root) return
+  const root = state.root
   const opened = await backend.getTree()
+  // 扫描期间切换了工作区：拿回来的是上一个文件夹的目录树，不能盖到新工作区上。
+  // 选完文件夹对话框关闭时窗口会重新获得焦点并触发这里的刷新，正好撞上切换
+  if (state.root !== root) return
   state.tree = opened.tree
   state.docCount = opened.docCount
   state.scannedAt = Date.now()
