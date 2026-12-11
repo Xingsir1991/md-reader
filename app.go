@@ -194,7 +194,8 @@ func (a *App) ReadDoc(relPath string) (*DocContent, error) {
 	if ws == nil {
 		return nil, errNoWorkspace
 	}
-	abs, err := ws.resolve(relPath)
+	// 直接路径上没有时，再按站点根相对地址到 docs/、public/ 等目录下找（见 workspace.locate）
+	abs, err := ws.locate(relPath)
 	if err != nil {
 		return nil, err
 	}
@@ -357,7 +358,7 @@ func (a *App) serveLocalFile(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	abs, err := ws.resolve(strings.TrimPrefix(r.URL.Path, localFilePrefix))
+	abs, err := ws.locate(strings.TrimPrefix(r.URL.Path, localFilePrefix))
 	if err != nil {
 		http.NotFound(w, r)
 		return
@@ -397,13 +398,13 @@ func (a *App) needContext() context.Context {
 	return context.Background()
 }
 
-// resolveExisting 把相对路径解析成工作区内确实存在的绝对路径
+// resolveExisting 把相对路径解析成工作区内确实存在的路径（文件或文件夹）
 func (a *App) resolveExisting(relPath string) (string, error) {
 	ws := a.currentWorkspace()
 	if ws == nil {
 		return "", errNoWorkspace
 	}
-	abs, err := ws.resolve(relPath)
+	abs, err := ws.locate(relPath)
 	if err != nil {
 		return "", err
 	}

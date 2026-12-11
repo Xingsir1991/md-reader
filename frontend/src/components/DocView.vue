@@ -6,7 +6,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import FindBar from '@/components/FindBar.vue'
 import { toast } from '@/composables/useToast'
-import { isDocPath, parentDir, resolveHref } from '@/lib/docPath'
+import { isDocPath, isImagePath, parentDir, resolveHref } from '@/lib/docPath'
 import { renderMarkdown } from '@/lib/markdown'
 import { backend, errorMessage } from '@/lib/wails'
 import type { DocContent, Heading, JumpTarget } from '@/types'
@@ -42,6 +42,8 @@ const findQuery = ref('')
 const findMatches = ref<Range[]>([])
 const findIndex = ref(0)
 const zoomSrc = ref('')
+// 矢量图放大后铺满浮层：放大不失真，没写宽高的 SVG 也能看清
+const zoomIsVector = computed(() => /\.svg(?:$|[?#])/i.test(zoomSrc.value) || /^data:image\/svg\+xml/i.test(zoomSrc.value))
 
 // 以下几项只用于内部计算，不需要驱动界面更新，所以不用响应式
 let headingTops: { id: string; top: number }[] = []
@@ -56,6 +58,8 @@ let hasEmittedReady = false
 let scrollRaf = 0
 let findDebounce = 0
 let flashTimer = 0
+// 通过链接（而不是点击正文里的图片）放大查看时记下的文件路径，加载失败时好在提示里说明
+let zoomPath = ''
 let resizeObserver: ResizeObserver | null = null
 
 const rendered = computed(() => renderMarkdown(props.doc.content))
@@ -272,6 +276,7 @@ async function onContentClick(event: MouseEvent): Promise<void> {
   }
   const image = hit?.closest('img')
   if (image?.src && !image.classList.contains('is-broken')) {
+    zoomPath = ''
     zoomSrc.value = image.src
     return
   }
@@ -318,6 +323,12 @@ async function followLink(href: string): Promise<void> {
     toast('这个链接无法在阅读器里打开')
     return
   }
+  // 指向图片的链接（架构图、截图等）：在阅读器里放大查看，不必跳到别的程序
+  if (isImagePath(path)) {
+    zoomPath = path
+    zoomSrc.value = localFileUrl(path)
+    return
+  }
   // 工作区里的其它文件（PDF、压缩包等）：用系统默认程序打开
   try {
     await backend.openExternal(path)
@@ -362,6 +373,12 @@ async function loadLocalImage(image: HTMLImageElement, docDir: string): Promise<
 
 function localFileUrl(path: string): string {
   return `/__local/${path.split('/').map(encodeURIComponent).join('/')}`
+}
+
+/** 放大查看的图片加载失败（文件不存在或不完整）：收起浮层并说明是哪个文件 */
+function onLightboxError(): void {
+  zoomSrc.value = ''
+  if (zoomPath) toast(`图片打不开：${zoomPath}`, 'error')
 }
 
 /** 等图片加载结束；成功返回 true，加载失败返回 false */
@@ -496,7 +513,7 @@ defineExpose({ openFind })
     />
     <Teleport to="body">
       <div v-if="zoomSrc" class="doc-view__lightbox" title="点击任意位置关闭" @click="zoomSrc = ''">
-        <img :src="zoomSrc" alt="" />
+        <img :src="zoomSrc" alt="" :class="{ 'is-vector': zoomIsVector }" @error="onLightboxError" />
       </div>
     </Teleport>
   </div>
@@ -538,5 +555,11 @@ defineExpose({ openFind })
   max-height: 92vh;
   border-radius: 6px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.doc-view__lightbox img.is-vector {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 </style>

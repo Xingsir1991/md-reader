@@ -1,10 +1,17 @@
 // 工作区内的路径处理。后端传来传去的都是"相对工作区根目录、用 / 分隔"的路径
 
 const DOC_EXTENSIONS = ['.md', '.markdown']
+const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.bmp', '.avif']
 
 export function isDocPath(path: string): boolean {
   const lower = path.toLowerCase()
   return DOC_EXTENSIONS.some((extension) => lower.endsWith(extension))
+}
+
+/** 工作区里的图片文件：文档里指向图片的链接在阅读器里放大查看，不交给外部程序 */
+export function isImagePath(path: string): boolean {
+  const lower = path.toLowerCase()
+  return IMAGE_EXTENSIONS.some((extension) => lower.endsWith(extension))
 }
 
 /** 含扩展名的文件名 */

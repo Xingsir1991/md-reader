@@ -74,6 +74,38 @@ func (w *workspace) resolve(rel string) (string, error) {
 	return filepath.Join(w.root, filepath.FromSlash(rel)), nil
 }
 
+// siteRoots 文档里以 / 开头的地址（如 /arch/x.svg）是相对于"网站根目录"的，而静态站点工具通常把网站根目录
+// 和项目根目录分开：VitePress 默认文档在 docs/、图片在 docs/public/，Vite 是 public/，Hugo 是 static/。
+// 按字面在工作区根目录下找不到时，按这个顺序再到这些目录下找一遍
+var siteRoots = []string{"docs", "docs/public", "public", "static"}
+
+/**
+ * 和 resolve 一样换算出工作区内的绝对路径，但会照顾上面这类站点根相对地址：
+ * 按字面对应的文件不存在时，依次当作各个站点根目录下的文件再找。
+ * 都找不到时返回按字面对应的那一个，由调用方按"文件不存在"处理。
+ */
+func (w *workspace) locate(rel string) (string, error) {
+	direct, err := w.resolve(rel)
+	if err != nil {
+		return "", err
+	}
+	if pathExists(direct) {
+		return direct, nil
+	}
+	for _, siteRoot := range siteRoots {
+		candidate, err := w.resolve(siteRoot + "/" + rel)
+		if err == nil && pathExists(candidate) {
+			return candidate, nil
+		}
+	}
+	return direct, nil
+}
+
+func pathExists(abs string) bool {
+	_, err := os.Stat(abs)
+	return err == nil
+}
+
 // relPath 把工作区内的绝对路径换算回 / 分隔的相对路径
 func (w *workspace) relPath(abs string) string {
 	rel, err := filepath.Rel(w.root, abs)

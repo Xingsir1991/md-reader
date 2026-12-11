@@ -318,6 +318,12 @@
   cursor: default;
 }
 
+/* 透明背景的图片（SVG 架构图、透明截图）在深色主题下垫一层白底，否则图里的深色文字会和页面融在一起 */
+:root[data-theme='dark'] .markdown-body img:not(.is-broken),
+:root[data-theme='dark'] .doc-view__lightbox img {
+  background: #fff;
+}
+
 .markdown-body .footnotes {
   color: var(--mdr-article-muted);
   font-size: 0.88em;

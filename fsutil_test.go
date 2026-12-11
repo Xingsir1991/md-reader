@@ -91,6 +91,51 @@ func TestWorkspaceContains(t *testing.T) {
 	}
 }
 
+func TestWorkspaceLocateSiteRoots(t *testing.T) {
+	root := t.TempDir()
+	ws := &workspace{root: root}
+	write := func(rel string) {
+		abs := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(abs, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// 按 VitePress 的默认布局摆放：文档在 docs/，图片在 docs/public/
+	write("README.md")
+	write("docs/product/03-架构.md")
+	write("docs/public/arch/platform-arch.svg")
+	write("docs/assets/logo.png")
+
+	cases := map[string]string{
+		// 工作区根目录下按字面找得到的一律按字面，不到别处去猜
+		"README.md":                          "README.md",
+		"docs/public/arch/platform-arch.svg": "docs/public/arch/platform-arch.svg",
+		// VitePress 写法：以 / 开头的地址相对于网站根目录，而不是项目根目录
+		"/arch/platform-arch.svg": "docs/public/arch/platform-arch.svg",
+		"/product/03-架构.md":       "docs/product/03-架构.md",
+		// 多个站点根目录下都有时，靠前的目录优先
+		"/assets/logo.png": "docs/assets/logo.png",
+	}
+	for rel, want := range cases {
+		got, err := ws.locate(rel)
+		if err != nil || got != filepath.Join(root, filepath.FromSlash(want)) {
+			t.Errorf("locate(%q) = %q, %v; want %q, nil", rel, got, err, want)
+		}
+	}
+
+	// 都找不到时返回按字面对应的路径，由调用方按"文件不存在"处理；越界与非法字符照样报错
+	missing, err := ws.locate("/arch/missing.svg")
+	if want := filepath.Join(root, "arch", "missing.svg"); err != nil || missing != want {
+		t.Errorf("locate(缺失文件) = %q, %v; want %q, nil", missing, err, want)
+	}
+	if got, err := ws.locate("/arch/x.svg:hidden"); err == nil {
+		t.Errorf("locate(带冒号的路径) = %q, want error", got)
+	}
+}
+
 func TestBuildTreePrunesAndSorts(t *testing.T) {
 	root := t.TempDir()
 	mkdir := func(parts ...string) string {
